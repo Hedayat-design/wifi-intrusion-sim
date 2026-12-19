@@ -1,0 +1,76 @@
+{
+  "raw_dir": "data/raw",
+  "processed_dir": "data/processed",
+
+  "preprocess": {
+    "target_hz": 100,
+    "window": 200,
+    "hop": 100,
+    "hampel_half_window": 5,
+    "hampel_sigmas": 3.0,
+    "max_gap_s": 0.5,
+    "normalisation": "window_zscore"
+  },
+
+  "split": {
+    "_note": "70/15/15 by recording / person / room. Classes with a single recording (WiCount 0 and 3, Wallhack b1) are split by time inside the recording with a gap between parts.",
+    "seed": 42,
+    "val_frac": 0.15,
+    "test_frac": 0.15,
+    "time_split_gap_s": 4.0,
+    "_wifall_note": "WiFall person ID2 has 640 clips, every other person 32. ID2 always goes to train; the other nine people are split by seed (2 val, 2 test).",
+    "wifall_force_train": ["ID2"]
+  },
+
+  "rf": {
+    "_note": "Model 1: Random Forest on PCA + STFT features. Presence is trained on WiCount + Wallhack (both have empty-room windows); WiFall is presence-positive only, so it is kept out of training and used as an unseen-people check. Count is trained on WiCount only (the only dataset with 1-3 people).",
+    "seed": 42,
+    "pca_components": 5,
+    "pca_fit_rows": 300000,
+    "stft_nperseg": 100,
+    "stft_noverlap": 75,
+    "bands_hz": [[1, 2], [2, 4], [4, 8], [8, 16], [16, 51]],
+    "n_estimators": 300,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "presence_datasets": ["wicount", "wallhack"],
+    "count_datasets": ["wicount"],
+    "latency_repeats": 200
+  },
+
+  "cnn": {
+    "_note": "Model 3: multi-task CNN-BiLSTM. adapter_by 'feature_space' = one adapter for all 52-subcarrier ESP32 data (a live ESP32 needs no dataset id); 'dataset' = one per dataset. mask_labels: WiFall presence is held out (a one-class shortcut) and evaluated as unseen data. assume_labels: counts the datasets do not state, set by the team (Dec 2026) and changeable here; build_replay.py uses the Wallhack value for the replay scene too. augment: tried on validation (Dec 2026), made presence and motion worse, so off.",
+    "seed": 42,
+    "adapter_by": "feature_space",
+    "adapter_dim": 64,
+    "conv_channels": [64, 128, 128],
+    "conv_kernel": 5,
+    "lstm_hidden": 128,
+    "lstm_layers": 2,
+    "dropout": 0.3,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 64,
+    "max_epochs": 100,
+    "patience": 10,
+    "normalisation": "window_zscore",
+    "head_weights": { "presence": 1.0, "count": 1.0, "motion": 0.5, "source": 1.0 },
+    "mask_labels": { "wifall": ["presence"] },
+    "assume_labels": {
+      "wifall": { "count": 1, "_note": "ASSUMPTION (decided with the team, Dec 2026): each WiFall clip has one person. The dataset implies it (one person ID per file) but does not state it." },
+      "wallhack": { "count": 3, "_note": "ASSUMPTION (stated by the team, Dec 2026): 3 people walk in the Wallhack walking and walking + arm-waving recordings. Not stated in the Zenodo record or the dataset paper (arXiv 2401.01388). b1 = 0 people is stated by the dataset and is not affected." }
+    },
+    "augment": { "enabled": false, "gain_std": 0.1, "noise_std": 0.1, "max_shift": 20, "subcarrier_dropout": 0.1, "time_mask": 20 },
+    "balance_datasets": true,
+    "class_weights": true,
+    "latency_repeats": 200
+  },
+
+  "csibench": {
+    "_note": "Output of data_tools/prepare_csibench_msr.py. Commercial WiFi, not ESP32; its sampling rate is not resampled here.",
+    "npz": "data/processed/csibench_msr.npz",
+    "window": 200,
+    "hop": 100
+  }
+}

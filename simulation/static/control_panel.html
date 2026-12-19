@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation controller</title>
+<style>
+  :root { --bg:#f6f6f4; --card:#fff; --text:#1f1f1e; --muted:#6b6b68; --line:#e3e3df;
+          --accent:#2f6fb5; --ok:#2e7d32; --warn:#a86b00; --bad:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; font-weight:600; margin:0; }
+  #conn { font-size:13px; color:var(--muted); }
+  main { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:16px; padding:16px 24px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  .card h2 { font-size:14px; font-weight:600; margin:0 0 12px; color:var(--muted); }
+  .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  button, select { font:inherit; font-size:14px; padding:7px 12px; border:1px solid var(--line); background:#fff; border-radius:8px; cursor:pointer; }
+  button:hover { border-color:#bdbdb8; }
+  button.on { background:#e8eef7; border-color:var(--accent); color:var(--accent); }
+  .lbl { font-size:13px; color:var(--muted); min-width:90px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:7px 4px; border-bottom:1px solid var(--line); }
+  th { font-size:12px; color:var(--muted); font-weight:600; }
+  .good { color:var(--ok); } .bad { color:var(--bad); }
+  #flag { font-size:13px; padding:8px 10px; border-radius:8px; margin-top:8px; }
+  pre { font-size:12px; background:#f3f3f0; padding:10px; border-radius:8px; max-height:220px; overflow:auto; margin:0; }
+  #msg { font-size:13px; color:var(--muted); min-height:18px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Virtual room · simulation controller</h1>
+  <span id="conn">Waiting for scenario engine…</span>
+</header>
+<main>
+  <section class="card">
+    <h2>Scenario presets</h2>
+    <div class="row" id="presets">
+      <button data-p="empty">Empty room</button>
+      <button data-p="walk1">1 person walking</button>
+      <button data-p="two">2 people</button>
+      <button data-p="three">3 people</button>
+      <button data-p="still">Person sitting still</button>
+      <button data-p="fan">Fan only</button>
+      <button data-p="cat">Cat only</button>
+      <button data-p="pcat">Person + cat</button>
+    </div>
+
+    <h2>Manual control</h2>
+    <div class="row"><span class="lbl">People</span>
+      <button data-c='{"cmd":"remove_person"}'>− Remove</button>
+      <button data-c='{"cmd":"add_person"}'>+ Add</button>
+    </div>
+    <div class="row"><span class="lbl">Motion</span>
+      <select id="motion">
+        <option value="walking">Walking</option><option value="standing">Standing</option>
+        <option value="sitting">Sitting</option><option value="fall">Fall</option>
+      </select>
+    </div>
+    <div class="row"><span class="lbl">Distractors</span>
+      <button id="catBtn">Cat</button>
+      <button id="fanBtn">Fan</button>
+    </div>
+
+    <h2>Data source</h2>
+    <div class="row">
+      <select id="source">
+        <option value="replay">Replay real recordings (dataset)</option>
+        <option value="upload">Uploaded CSV file</option>
+        <option value="live">Live ESP32 (real hardware on MQTT)</option>
+      </select>
+      <input type="file" id="file" accept=".csv">
+      <button id="uploadBtn">Upload and stream</button>
+    </div>
+
+    <h2>Playback</h2>
+    <div class="row">
+      <button id="pauseBtn">Pause</button>
+      <button id="autoBtn">Auto-play demo</button>
+      <span class="lbl" style="min-width:auto">Speed</span>
+      <select id="speed"><option>0.5</option><option selected>1</option><option>2</option></select>
+      <button data-c='{"cmd":"clear"}'>Reset</button>
+    </div>
+    <div id="msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Ground truth vs system output</h2>
+    <table>
+      <tr><th></th><th>Ground truth</th><th>System output</th></tr>
+      <tr><td>Human present</td><td id="gP">–</td><td id="pP">–</td></tr>
+      <tr><td>People count</td><td id="gC">–</td><td id="pC">–</td></tr>
+      <tr><td>Motion</td><td id="gM">–</td><td id="pM">–</td></tr>
+      <tr><td>Cat / fan</td><td id="gD">–</td><td>–</td></tr>
+      <tr><td>Confidence</td><td>–</td><td id="pF">–</td></tr>
+    </table>
+    <div id="flag"></div>
+    <h2 style="margin-top:16px">Engine status</h2>
+    <pre id="status">–</pre>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let st = {};
+
+async function send(cmd) {
+  const r = await fetch('/api/cmd', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cmd)});
+  $('msg').textContent = r.ok ? 'Sent: ' + JSON.stringify(cmd) : 'Error: ' + (await r.text());
+}
+document.querySelectorAll('#presets button').forEach(b => b.onclick = () => send({cmd:'preset', name:b.dataset.p}));
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => send(JSON.parse(b.dataset.c)));
+$('motion').onchange = e => send({cmd:'set_motion', motion:e.target.value});
+$('catBtn').onclick = () => send({cmd:'cat', on:!st.cat});
+$('fanBtn').onclick = () => send({cmd:'fan', on:!st.fan});
+$('source').onchange = e => send({cmd:'source', mode:e.target.value});
+$('pauseBtn').onclick = () => send({cmd: st.paused ? 'resume' : 'pause'});
+$('autoBtn').onclick = () => send({cmd:'autoplay', on:!st.autoplay});
+$('speed').onchange = e => send({cmd:'speed', value:parseFloat(e.target.value)});
+$('uploadBtn').onclick = async () => {
+  const f = $('file').files[0];
+  if (!f) { $('msg').textContent = 'Choose a .csv file first.'; return; }
+  const fd = new FormData(); fd.append('file', f);
+  const r = await fetch('/api/upload', {method:'POST', body:fd});
+  $('msg').textContent = r.ok ? 'Streaming ' + f.name : 'Upload failed: ' + (await r.text());
+};
+
+function mark(id, val, ok) {
+  const e = $(id); e.textContent = val;
+  e.className = ok === undefined ? '' : (ok ? 'good' : 'bad');
+}
+
+async function poll() {
+  try {
+    const s = await (await fetch('/api/state')).json();
+    if (s.status) {
+      st = s.status;
+      $('conn').textContent = 'Engine connected · ' + (st.paused ? 'paused' : 'running') + ' · source: ' + st.source;
+      $('status').textContent = JSON.stringify(st, null, 2);
+      document.querySelectorAll('#presets button').forEach(b => b.classList.toggle('on', b.dataset.p === st.preset));
+      $('catBtn').classList.toggle('on', st.cat); $('fanBtn').classList.toggle('on', st.fan);
+      $('autoBtn').classList.toggle('on', st.autoplay);
+      $('pauseBtn').textContent = st.paused ? 'Resume' : 'Pause';
+      $('source').value = st.source;
+      const f = $('flag');
+      if (st.source === 'live') { f.textContent = 'Live mode: waiting for a real ESP32 on sensors/esp32/csi.'; f.style.background = '#e8eef7'; }
+      else if (st.csi_synthetic) { f.textContent = 'No real recording for "' + st.csi_bucket + '". Streaming SYNTHETIC CSI. Do not use these results.'; f.style.background = '#fbe9e7'; }
+      else { f.textContent = 'Streaming real CSI: ' + st.csi_file; f.style.background = '#e8f5e9'; }
+    }
+    const t = s.truth, r = s.result;
+    if (t) {
+      mark('gP', t.presence ? 'Yes' : 'No'); mark('gC', String(t.people));
+      mark('gM', t.motion || '—'); mark('gD', [t.cat ? 'cat' : '', t.fan ? 'fan' : ''].filter(Boolean).join(', ') || '—');
+    }
+    if (r && t) {
+      mark('pP', r.presence ? 'Yes' : 'No', r.presence === t.presence);
+      mark('pC', String(r.person_count), r.person_count === t.people);
+      mark('pM', r.motion || '—', (r.motion || null) === (t.motion || null));
+      mark('pF', Math.round(r.confidence * 100) + '%');
+    }
+  } catch (e) { $('conn').textContent = 'Controller not reachable'; }
+}
+setInterval(poll, 1000); poll();
+</script>
+</body>
+</html>

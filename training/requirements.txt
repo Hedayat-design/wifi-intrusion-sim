@@ -1,0 +1,10 @@
+numpy
+scipy
+joblib
+pandas
+h5py
+matplotlib
+scikit-learn
+paho-mqtt>=2.0
+# PyTorch (CPU build), installed separately:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu

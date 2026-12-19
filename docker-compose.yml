@@ -1,0 +1,58 @@
+# Whole system with one command:   docker compose up -d --build
+# Dashboard (main view):           http://localhost:8000
+# Simulation control panel (old):  http://localhost:8001
+# Stop:                            docker compose down
+# No Docker? Use .\setup.cmd once, then .\start.cmd / .\stop.cmd (see README).
+
+services:
+  broker:
+    image: eclipse-mosquitto:2
+    ports: ["1883:1883"]
+    volumes:
+      - ./simulation/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    restart: unless-stopped
+
+  engine:
+    build: ./simulation
+    command: python scenario_engine.py
+    environment: { MQTT_HOST: broker }
+    volumes:
+      - ./data:/app/data
+      - ./simulation/config.json:/app/config.json:ro
+    depends_on: [broker]
+    restart: unless-stopped
+
+  controller:
+    build: ./simulation
+    command: uvicorn controller:app --host 0.0.0.0 --port 8001
+    environment: { MQTT_HOST: broker }
+    ports: ["8001:8001"]
+    volumes:
+      - ./data:/app/data
+      - ./simulation/config.json:/app/config.json:ro
+    depends_on: [broker]
+    restart: unless-stopped
+
+  inference:
+    build: { context: ., dockerfile: docker/app.Dockerfile }
+    image: wifi-intrusion-app
+    command: python inference/service.py
+    environment: { MQTT_HOST: broker }
+    volumes:
+      - ./models:/app/models:ro
+      - ./simulation/config.json:/app/simulation/config.json:ro
+      - ./training/config.json:/app/training/config.json:ro
+    depends_on: [broker]
+    restart: unless-stopped
+
+  dashboard:
+    image: wifi-intrusion-app
+    command: python -m uvicorn --app-dir dashboard server:app --host 0.0.0.0 --port 8000
+    environment: { MQTT_HOST: broker }
+    ports: ["8000:8000"]
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports:ro
+      - ./simulation/config.json:/app/simulation/config.json:ro
+    depends_on: [broker, inference]
+    restart: unless-stopped

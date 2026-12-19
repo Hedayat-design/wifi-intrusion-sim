@@ -1,0 +1,1 @@
+﻿three.js 0.187.0 (MIT), from https://registry.npmjs.org/three/-/three-0.187.0.tgz, sha512 checked. Only the files the 3D view needs.

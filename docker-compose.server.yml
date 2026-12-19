@@ -1,0 +1,74 @@
+# Public hosting on a Linux server (e.g. Ubuntu VPS with CyberPanel / OpenLiteSpeed in front). Guide: deploy/README.md
+#   docker compose -f docker-compose.server.yml up -d --build
+#   docker compose -f docker-compose.server.yml logs -f dashboard
+#   docker compose -f docker-compose.server.yml down
+# Differences from docker-compose.yml (local use):
+#   - nothing is published to the internet directly: the dashboard listens on 127.0.0.1 only, the web server
+#     (OpenLiteSpeed) proxies https://<your domain> to it; the MQTT broker has no published port at all
+#   - PUBLIC_MODE=1: rate limits, upload cap, no "live ESP32" source (see dashboard/server.py)
+#   - no old control panel (port 8001); engine starts with auto-play on; logs are size-capped
+#   - hard RAM / CPU caps, low CPU priority and a high OOM score on every container, so other sites on a small
+#     server (1 GB Oracle E2.1.Micro) keep priority: if memory runs out, the kernel kills one of these first.
+#     Measured (Dec 17 2026): inference ~330 MB (PyTorch + both models), engine ~50 MB, dashboard ~70 MB.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+x-polite: &polite        # merged into every service
+  cpu_shares: 128        # default 1024: other processes win when the CPU is busy
+  oom_score_adj: 900     # killed before anything else if the server runs out of memory
+  restart: unless-stopped
+  logging: *logging
+
+services:
+  broker:
+    <<: *polite
+    image: eclipse-mosquitto:2
+    volumes:
+      - ./simulation/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    mem_limit: 48m
+    memswap_limit: 48m
+    cpus: 0.2
+
+  engine:
+    <<: *polite
+    build: ./simulation
+    command: python scenario_engine.py
+    environment: { MQTT_HOST: broker, AUTOPLAY: "1", OMP_NUM_THREADS: "1", OPENBLAS_NUM_THREADS: "1" }
+    volumes:
+      - ./data:/app/data
+      - ./simulation/config.json:/app/config.json:ro
+    depends_on: [broker]
+    mem_limit: 192m       # recordings cached in memory (simulation/scenario_engine.py load_csv_cached)
+    memswap_limit: 224m
+    cpus: 0.6             # streams 100 CSI packets / s; at 0.35 it was throttled and the rate fell to ~35 / s
+
+  inference:
+    <<: *polite
+    build: { context: ., dockerfile: docker/app.Dockerfile }
+    image: wifi-intrusion-app
+    command: python inference/service.py
+    environment: { MQTT_HOST: broker, OMP_NUM_THREADS: "1", MKL_NUM_THREADS: "1", OPENBLAS_NUM_THREADS: "1" }
+    volumes:
+      - ./models:/app/models:ro
+      - ./simulation/config.json:/app/simulation/config.json:ro
+      - ./training/config.json:/app/training/config.json:ro
+    depends_on: [broker]
+    mem_limit: 480m
+    memswap_limit: 560m
+    cpus: 0.7             # reads 100 packets / s + one RF / CNN decision per second
+
+  dashboard:
+    <<: *polite
+    build: { context: ., dockerfile: docker/app.Dockerfile }
+    image: wifi-intrusion-app
+    command: python -m uvicorn --app-dir dashboard server:app --host 0.0.0.0 --port 8000 --no-server-header
+    environment: { MQTT_HOST: broker, PUBLIC_MODE: "1", UPLOAD_MAX_MB: "5", MAX_STREAMS: "30", OMP_NUM_THREADS: "1", OPENBLAS_NUM_THREADS: "1" }
+    ports: ["127.0.0.1:${DASH_PORT:-8000}:8000"]
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports:ro
+      - ./simulation/config.json:/app/simulation/config.json:ro
+    depends_on: [broker, inference]
+    mem_limit: 160m
+    memswap_limit: 200m
+    cpus: 0.4

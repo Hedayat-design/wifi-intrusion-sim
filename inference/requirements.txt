@@ -1,0 +1,8 @@
+paho-mqtt>=2.0
+numpy
+scipy
+joblib
+# must match the version the Random Forest was trained with (the model file is a pickle)
+scikit-learn==1.10.0
+# PyTorch CPU build, installed separately:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu

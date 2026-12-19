@@ -1,0 +1,16 @@
+# Everything needed to run the whole system WITHOUT Docker (scripts\setup.ps1 installs this).
+# Versions match the PC the models were trained on. scikit-learn must match exactly: the Random Forest file is a pickle.
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+scikit-learn==1.10.0
+pandas==3.1.2
+h5py==3.16.0
+matplotlib==3.11.2
+paho-mqtt==2.2.0
+fastapi==0.168.1
+uvicorn==0.58.0
+python-multipart==0.0.34
+# pure-Python MQTT broker, replaces mosquitto when Docker is not available
+amqtt==0.12.2
+# PyTorch CPU is installed by setup.ps1 from https://download.pytorch.org/whl/cpu (torch==2.15.0)

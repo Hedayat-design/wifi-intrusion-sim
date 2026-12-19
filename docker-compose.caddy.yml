@@ -1,0 +1,22 @@
+# Add-on for a VM that runs ONLY this app (no CyberPanel / other web server on ports 80 and 443).
+# Adds Caddy as the public web server with automatic HTTPS. Guide: deploy/README.md ("Dedicated VM").
+#   docker compose -f docker-compose.server.yml -f docker-compose.caddy.yml up -d --build
+# Don't use it on a server where CyberPanel / OpenLiteSpeed already owns ports 80 and 443.
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment: { SITE_DOMAIN: "${SITE_DOMAIN:-wifi.smile-fintech.com}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data          # certificates: keep this volume, or Caddy has to ask Let's Encrypt again
+      - caddy_config:/config
+    depends_on: [dashboard]
+    mem_limit: 96m
+    cpus: 0.5
+    logging: { driver: json-file, options: { max-size: "10m", max-file: "3" } }
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,98 @@
+{
+  "mqtt": { "host": "localhost", "port": 1883 },
+
+  "topics": {
+    "control": "sim/control",
+    "status": "sim/status",
+    "truth": "sim/truth",
+    "csi": "sensors/esp32/csi",
+    "ld2410c": "sensors/ld2410c",
+    "ld2450": "sensors/ld2450",
+    "result": "detect/result"
+  },
+
+  "room": {
+    "width_m": 5.0,
+    "depth_m": 4.0,
+    "scene_3d": "rescue",
+    "_scene_3d_note": "Default dashboard 3D demo (display only); the page's 'Simulation type' buttons switch it per browser. 'rescue' = team's WiFi_Rescue_Sim (collapsed building + drone, dashboard/static/rescue3d.js); 'house' = team's WiFi_Intrusion_Sim (house + monitored room, house3d.js). Restart the dashboard after changing.",
+    "layout_m": {
+      "_note": "Display positions for the dashboard room view. Radars match scenario_engine.py (both modelled at the centre of the near wall, y = 0); router / ESP32 positions are illustrative; fan matches the engine's fan false-trigger point.",
+      "router": [0.3, 2.0],
+      "esp32": [4.7, 2.0],
+      "ld2410c": [2.5, 0.0],
+      "ld2450": [2.5, 0.0],
+      "fan": [4.5, 3.5]
+    }
+  },
+
+  "csi": {
+    "rate_hz": 100,
+    "replay_dir": "data/replay",
+    "upload_dir": "data/uploads",
+    "synthetic_subcarriers": 64
+  },
+
+  "radar_rate_hz": 10,
+
+  "radar_model": {
+    "_note": "Assumed values for the simulation. Replace with figures from the HLK datasheets / published tests and list them in the report.",
+    "ld2410c": {
+      "range_m": 6.0,
+      "p_detect_moving_person": 0.95,
+      "p_detect_still_person": 0.90,
+      "p_detect_cat": 0.40,
+      "p_false_trigger_fan": 0.02,
+      "distance_noise_m": 0.15
+    },
+    "ld2450": {
+      "max_targets": 3,
+      "p_track_moving_person": 0.92,
+      "p_track_still_person": 0.60,
+      "p_track_cat": 0.25,
+      "position_noise_m": 0.10
+    }
+  },
+
+  "inference": {
+    "_note": "Used by inference/service.py. Models: Random Forest gives the WiFi presence probability, the CNN-BiLSTM gives people count and motion (decided with the team, Dec 2026).",
+    "rf_model": "models/rf_baseline.joblib",
+    "cnn_model": "models/cnn_bilstm.pt",
+    "decision_period_s": 1.0,
+    "window_s": 2.0,
+    "min_packets_per_window": 120,
+    "ignore_synthetic_csi": true,
+    "expected_subcarriers": 52,
+    "motion_classes": ["walking", "standing", "sitting", "fall"],
+    "_motion_note": "The CNN also knows 'jump' (WiFall), but jump is not a system output (CLAUDE.md section 1) and the simulator has no jump, so the system picks the best of these four. Found in the Dec 2026 replay check: multi-person windows were labelled 'jump'."
+  },
+
+  "fusion": {
+    "_note": "Stage A fusion and decision rules, CLAUDE.md section 7. Radar values are taken over the last radar_window_s seconds of frames.",
+    "w_wifi": 0.4,
+    "w_ld2410c": 0.3,
+    "w_ld2450": 0.3,
+    "radar_window_s": 1.0,
+    "ld2410c_min_fraction": 0.5,
+    "presence_threshold": 0.6,
+    "intrusion_consecutive": 2,
+    "count_override_stable_windows": 3,
+    "count_override_max_diff": 1,
+    "count_override_can_zero": false,
+    "_count_override_note": "false (team decision, Dec 17 2026): when confidence is above presence_threshold, the LD2450 override may not lower the count to 0. Before, the LD2450 losing a still person turned count 1 into 0 and 'count 0 clears presence' cancelled the alarm. true = the original rule.",
+    "count_zero_clears_presence": true,
+    "renormalise_if_wifi_missing": true
+  },
+
+  "autoplay": [
+    ["empty", 8],
+    ["walk1", 12],
+    ["fan", 10],
+    ["cat", 12],
+    ["two", 12],
+    ["pcat", 12],
+    ["still", 12],
+    ["three", 12],
+    ["empty", 8]
+  ]
+}

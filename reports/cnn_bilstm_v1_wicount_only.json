@@ -1,0 +1,647 @@
+{
+ "run_id": "cnn_bilstm-20261216-195431",
+ "model_file": "cnn_bilstm.pt",
+ "best_epoch": 9,
+ "n_params": 809995,
+ "train_minutes": 157.9,
+ "latency_ms_median": 5.2572499262169,
+ "torch_threads": 4,
+ "config": {
+  "_note": "Model 3: multi-task CNN-BiLSTM. adapter_by 'feature_space' = one adapter for all 52-subcarrier ESP32 data (a live ESP32 needs no dataset id); 'dataset' = one per dataset. mask_labels keeps the same label use as the Random Forest: WiFall presence and Wallhack count are held out (each would be a one-class shortcut) and evaluated as unseen data.",
+  "seed": 42,
+  "adapter_by": "feature_space",
+  "adapter_dim": 64,
+  "conv_channels": [
+   64,
+   128,
+   128
+  ],
+  "conv_kernel": 5,
+  "lstm_hidden": 128,
+  "lstm_layers": 2,
+  "dropout": 0.3,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "batch_size": 64,
+  "max_epochs": 100,
+  "patience": 10,
+  "normalisation": "window_zscore",
+  "head_weights": {
+   "presence": 1.0,
+   "count": 1.0,
+   "motion": 0.5,
+   "source": 1.0
+  },
+  "mask_labels": {
+   "wifall": [
+    "presence"
+   ],
+   "wallhack": [
+    "count"
+   ]
+  },
+  "balance_datasets": true,
+  "class_weights": true,
+  "latency_repeats": 200
+ },
+ "presence": {
+  "trained_on": [
+   "wallhack",
+   "wicount"
+  ],
+  "eval": {
+   "wallhack | val": {
+    "n": 1345,
+    "accuracy": 0.9851301115241635,
+    "macro_f1": 0.9806171387726397,
+    "confusion": [
+     [
+      338,
+      3
+     ],
+     [
+      17,
+      987
+     ]
+    ],
+    "support": {
+     "0": 341,
+     "1": 1004
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.008797653958944282,
+    "miss_rate": 0.01693227091633466
+   },
+   "wallhack | test": {
+    "n": 1369,
+    "accuracy": 0.9211102994886778,
+    "macro_f1": 0.9046362229102167,
+    "confusion": [
+     [
+      346,
+      2
+     ],
+     [
+      106,
+      915
+     ]
+    ],
+    "support": {
+     "0": 348,
+     "1": 1021
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.005747126436781609,
+    "miss_rate": 0.10381978452497552
+   },
+   "wicount | val": {
+    "n": 122,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion": [
+     [
+      3,
+      0
+     ],
+     [
+      0,
+      119
+     ]
+    ],
+    "support": {
+     "0": 3,
+     "1": 119
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.0
+   },
+   "wicount | test": {
+    "n": 126,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion": [
+     [
+      5,
+      0
+     ],
+     [
+      0,
+      121
+     ]
+    ],
+    "support": {
+     "0": 5,
+     "1": 121
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.0
+   },
+   "wifall (held out) | val": {
+    "n": 85,
+    "accuracy": 0.9294117647058824,
+    "macro_f1": 0.9634146341463414,
+    "confusion": [
+     [
+      0,
+      0
+     ],
+     [
+      6,
+      79
+     ]
+    ],
+    "support": {
+     "0": 0,
+     "1": 85
+    },
+    "classes_present": [
+     1
+    ],
+    "false_alarm_rate": null,
+    "miss_rate": 0.07058823529411765
+   },
+   "wifall (held out) | test": {
+    "n": 86,
+    "accuracy": 0.9534883720930233,
+    "macro_f1": 0.9761904761904762,
+    "confusion": [
+     [
+      0,
+      0
+     ],
+     [
+      4,
+      82
+     ]
+    ],
+    "support": {
+     "0": 0,
+     "1": 86
+    },
+    "classes_present": [
+     1
+    ],
+    "false_alarm_rate": null,
+    "miss_rate": 0.046511627906976744
+   },
+   "all trained datasets | val": {
+    "n": 1467,
+    "accuracy": 0.9863667348329925,
+    "macro_f1": 0.9812746990166346,
+    "confusion": [
+     [
+      341,
+      3
+     ],
+     [
+      17,
+      1106
+     ]
+    ],
+    "support": {
+     "0": 344,
+     "1": 1123
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.00872093023255814,
+    "miss_rate": 0.015138023152270703
+   },
+   "all trained datasets | test": {
+    "n": 1495,
+    "accuracy": 0.9277591973244147,
+    "macro_f1": 0.9085626911314986,
+    "confusion": [
+     [
+      351,
+      2
+     ],
+     [
+      106,
+      1036
+     ]
+    ],
+    "support": {
+     "0": 353,
+     "1": 1142
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0056657223796034,
+    "miss_rate": 0.09281961471103327
+   },
+   "wallhack LOS | val": {
+    "n": 678,
+    "accuracy": 0.9793510324483776,
+    "macro_f1": 0.9733370786516854,
+    "confusion": [
+     [
+      171,
+      0
+     ],
+     [
+      14,
+      493
+     ]
+    ],
+    "support": {
+     "0": 171,
+     "1": 507
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.027613412228796843
+   },
+   "wallhack LOS | test": {
+    "n": 682,
+    "accuracy": 0.9897360703812317,
+    "macro_f1": 0.9866720640991639,
+    "confusion": [
+     [
+      174,
+      0
+     ],
+     [
+      7,
+      501
+     ]
+    ],
+    "support": {
+     "0": 174,
+     "1": 508
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.013779527559055118
+   },
+   "wallhack NLOS (through wall) | val": {
+    "n": 667,
+    "accuracy": 0.9910044977511244,
+    "macro_f1": 0.9881583619363238,
+    "confusion": [
+     [
+      167,
+      3
+     ],
+     [
+      3,
+      494
+     ]
+    ],
+    "support": {
+     "0": 170,
+     "1": 497
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.01764705882352941,
+    "miss_rate": 0.006036217303822937
+   },
+   "wallhack NLOS (through wall) | test": {
+    "n": 687,
+    "accuracy": 0.8529839883551674,
+    "macro_f1": 0.8321573275601408,
+    "confusion": [
+     [
+      172,
+      2
+     ],
+     [
+      99,
+      414
+     ]
+    ],
+    "support": {
+     "0": 174,
+     "1": 513
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.011494252873563218,
+    "miss_rate": 0.19298245614035087
+   }
+  }
+ },
+ "count": {
+  "trained_on": [
+   "wicount"
+  ],
+  "eval": {
+   "wallhack (held out) | val": {
+    "n": 341,
+    "accuracy": 0.9706744868035191,
+    "macro_f1": 0.9851190476190477,
+    "confusion": [
+     [
+      331,
+      1,
+      2,
+      7
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "support": {
+     "0": 341,
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "classes_present": [
+     0
+    ]
+   },
+   "wallhack (held out) | test": {
+    "n": 348,
+    "accuracy": 0.9942528735632183,
+    "macro_f1": 0.9971181556195965,
+    "confusion": [
+     [
+      346,
+      1,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0,
+      0
+     ]
+    ],
+    "support": {
+     "0": 348,
+     "1": 0,
+     "2": 0,
+     "3": 0
+    },
+    "classes_present": [
+     0
+    ]
+   },
+   "wicount | val": {
+    "n": 122,
+    "accuracy": 0.639344262295082,
+    "macro_f1": 0.676147077309868,
+    "confusion": [
+     [
+      3,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      53,
+      5,
+      0
+     ],
+     [
+      0,
+      37,
+      21,
+      0
+     ],
+     [
+      0,
+      0,
+      2,
+      1
+     ]
+    ],
+    "support": {
+     "0": 3,
+     "1": 58,
+     "2": 58,
+     "3": 3
+    },
+    "classes_present": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "wicount | test": {
+    "n": 126,
+    "accuracy": 0.8253968253968254,
+    "macro_f1": 0.7731227106227107,
+    "confusion": [
+     [
+      5,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      54,
+      4,
+      0
+     ],
+     [
+      0,
+      5,
+      41,
+      12
+     ],
+     [
+      0,
+      0,
+      1,
+      4
+     ]
+    ],
+    "support": {
+     "0": 5,
+     "1": 58,
+     "2": 58,
+     "3": 5
+    },
+    "classes_present": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  }
+ },
+ "motion": {
+  "trained_on": [
+   "wifall"
+  ],
+  "eval": {
+   "wifall | val": {
+    "n": 85,
+    "accuracy": 0.47058823529411764,
+    "macro_f1": 0.32656312048841135,
+    "confusion": [
+     [
+      7,
+      4,
+      0,
+      0,
+      0
+     ],
+     [
+      6,
+      7,
+      0,
+      2,
+      0
+     ],
+     [
+      4,
+      1,
+      1,
+      3,
+      0
+     ],
+     [
+      13,
+      2,
+      0,
+      25,
+      0
+     ],
+     [
+      5,
+      4,
+      0,
+      1,
+      0
+     ]
+    ],
+    "support": {
+     "0": 11,
+     "1": 15,
+     "2": 9,
+     "3": 40,
+     "4": 10
+    },
+    "classes_present": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   },
+   "wifall | test": {
+    "n": 86,
+    "accuracy": 0.38372093023255816,
+    "macro_f1": 0.26472744157251193,
+    "confusion": [
+     [
+      7,
+      2,
+      0,
+      0,
+      0
+     ],
+     [
+      6,
+      4,
+      0,
+      3,
+      0
+     ],
+     [
+      5,
+      1,
+      1,
+      5,
+      0
+     ],
+     [
+      19,
+      2,
+      0,
+      21,
+      0
+     ],
+     [
+      6,
+      3,
+      1,
+      0,
+      0
+     ]
+    ],
+    "support": {
+     "0": 9,
+     "1": 13,
+     "2": 12,
+     "3": 42,
+     "4": 10
+    },
+    "classes_present": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  }
+ },
+ "epochs_run": 19,
+ "median_epoch_s": 30.0
+}

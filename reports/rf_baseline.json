@@ -1,0 +1,563 @@
+{
+ "run_id": "rf-20261216-183407",
+ "config": {
+  "_note": "Model 1: Random Forest on PCA + STFT features. Presence is trained on WiCount + Wallhack (both have empty-room windows); WiFall is presence-positive only, so it is kept out of training and used as an unseen-people check. Count is trained on WiCount only (the only dataset with 1-3 people).",
+  "seed": 42,
+  "pca_components": 5,
+  "pca_fit_rows": 300000,
+  "stft_nperseg": 100,
+  "stft_noverlap": 75,
+  "bands_hz": [
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    4
+   ],
+   [
+    4,
+    8
+   ],
+   [
+    8,
+    16
+   ],
+   [
+    16,
+    51
+   ]
+  ],
+  "n_estimators": 300,
+  "min_samples_leaf": 2,
+  "max_features": "sqrt",
+  "class_weight": "balanced",
+  "presence_datasets": [
+   "wicount",
+   "wallhack"
+  ],
+  "count_datasets": [
+   "wicount"
+  ],
+  "latency_repeats": 200
+ },
+ "pca_explained": [
+  0.3610033392906189,
+  0.19211320579051971,
+  0.13041284680366516,
+  0.07499653846025467,
+  0.060482412576675415
+ ],
+ "latency_ms_median": 71.72745000571012,
+ "train_seconds": 33.2,
+ "presence": {
+  "trained_on": [
+   "wicount",
+   "wallhack"
+  ],
+  "train_class_counts": [
+   1725,
+   3608
+  ],
+  "eval": {
+   "wicount | val": {
+    "n": 122,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion": [
+     [
+      3,
+      0
+     ],
+     [
+      0,
+      119
+     ]
+    ],
+    "support": {
+     "0": 3,
+     "1": 119
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.0
+   },
+   "wicount | test": {
+    "n": 126,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion": [
+     [
+      5,
+      0
+     ],
+     [
+      0,
+      121
+     ]
+    ],
+    "support": {
+     "0": 5,
+     "1": 121
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.0
+   },
+   "wallhack | val": {
+    "n": 1345,
+    "accuracy": 0.9970260223048327,
+    "macro_f1": 0.9960561117073371,
+    "confusion": [
+     [
+      337,
+      4
+     ],
+     [
+      0,
+      1004
+     ]
+    ],
+    "support": {
+     "0": 341,
+     "1": 1004
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.011730205278592375,
+    "miss_rate": 0.0
+   },
+   "wallhack | test": {
+    "n": 1369,
+    "accuracy": 0.9970781592403214,
+    "macro_f1": 0.9961470048521283,
+    "confusion": [
+     [
+      346,
+      2
+     ],
+     [
+      2,
+      1019
+     ]
+    ],
+    "support": {
+     "0": 348,
+     "1": 1021
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.005747126436781609,
+    "miss_rate": 0.0019588638589618022
+   },
+   "all | val": {
+    "n": 1467,
+    "accuracy": 0.9972733469665985,
+    "macro_f1": 0.996187134502924,
+    "confusion": [
+     [
+      340,
+      4
+     ],
+     [
+      0,
+      1123
+     ]
+    ],
+    "support": {
+     "0": 344,
+     "1": 1123
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.011627906976744186,
+    "miss_rate": 0.0
+   },
+   "all | test": {
+    "n": 1495,
+    "accuracy": 0.9973244147157191,
+    "macro_f1": 0.9962914820676414,
+    "confusion": [
+     [
+      351,
+      2
+     ],
+     [
+      2,
+      1140
+     ]
+    ],
+    "support": {
+     "0": 353,
+     "1": 1142
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0056657223796034,
+    "miss_rate": 0.0017513134851138354
+   },
+   "wallhack LOS | val": {
+    "n": 678,
+    "accuracy": 0.9985250737463127,
+    "macro_f1": 0.9980411135027376,
+    "confusion": [
+     [
+      170,
+      1
+     ],
+     [
+      0,
+      507
+     ]
+    ],
+    "support": {
+     "0": 171,
+     "1": 507
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.005847953216374269,
+    "miss_rate": 0.0
+   },
+   "wallhack LOS | test": {
+    "n": 682,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "confusion": [
+     [
+      174,
+      0
+     ],
+     [
+      0,
+      508
+     ]
+    ],
+    "support": {
+     "0": 174,
+     "1": 508
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.0,
+    "miss_rate": 0.0
+   },
+   "wallhack NLOS (through wall) | val": {
+    "n": 667,
+    "accuracy": 0.9955022488755623,
+    "macro_f1": 0.9940444478837105,
+    "confusion": [
+     [
+      167,
+      3
+     ],
+     [
+      0,
+      497
+     ]
+    ],
+    "support": {
+     "0": 170,
+     "1": 497
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.01764705882352941,
+    "miss_rate": 0.0
+   },
+   "wallhack NLOS (through wall) | test": {
+    "n": 687,
+    "accuracy": 0.9941775836972343,
+    "macro_f1": 0.992303555824427,
+    "confusion": [
+     [
+      172,
+      2
+     ],
+     [
+      2,
+      511
+     ]
+    ],
+    "support": {
+     "0": 174,
+     "1": 513
+    },
+    "classes_present": [
+     0,
+     1
+    ],
+    "false_alarm_rate": 0.011494252873563218,
+    "miss_rate": 0.003898635477582846
+   },
+   "wifall (dataset not trained on) | val": {
+    "n": 85,
+    "accuracy": 0.9764705882352941,
+    "macro_f1": 0.9880952380952381,
+    "confusion": [
+     [
+      0,
+      0
+     ],
+     [
+      2,
+      83
+     ]
+    ],
+    "support": {
+     "0": 0,
+     "1": 85
+    },
+    "classes_present": [
+     1
+    ],
+    "false_alarm_rate": null,
+    "miss_rate": 0.023529411764705882
+   },
+   "wifall (dataset not trained on) | test": {
+    "n": 86,
+    "accuracy": 0.9069767441860465,
+    "macro_f1": 0.9512195121951219,
+    "confusion": [
+     [
+      0,
+      0
+     ],
+     [
+      8,
+      78
+     ]
+    ],
+    "support": {
+     "0": 0,
+     "1": 86
+    },
+    "classes_present": [
+     1
+    ],
+    "false_alarm_rate": null,
+    "miss_rate": 0.09302325581395349
+   }
+  },
+  "top_features": [
+   [
+    "pc1_band_2-4Hz",
+    0.1868
+   ],
+   [
+    "pc1_std",
+    0.161
+   ],
+   [
+    "pc1_band_4-8Hz",
+    0.1535
+   ],
+   [
+    "pc1_band_1-2Hz",
+    0.088
+   ],
+   [
+    "sc_std_median",
+    0.075
+   ],
+   [
+    "sc_std_mean",
+    0.0526
+   ],
+   [
+    "pc1_band_8-16Hz",
+    0.046
+   ],
+   [
+    "sc_std_max",
+    0.0414
+   ],
+   [
+    "eig2_ratio",
+    0.0343
+   ],
+   [
+    "pc3_band_1-2Hz",
+    0.0322
+   ],
+   [
+    "pc4_band_1-2Hz",
+    0.0267
+   ],
+   [
+    "pc5_band_1-2Hz",
+    0.0141
+   ]
+  ]
+ },
+ "count": {
+  "trained_on": [
+   "wicount"
+  ],
+  "train_class_counts": [
+   38,
+   290,
+   233,
+   35
+  ],
+  "eval": {
+   "wicount | val": {
+    "n": 122,
+    "accuracy": 0.4180327868852459,
+    "macro_f1": 0.5325075401461837,
+    "confusion": [
+     [
+      3,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      5,
+      51,
+      2
+     ],
+     [
+      0,
+      13,
+      40,
+      5
+     ],
+     [
+      0,
+      0,
+      0,
+      3
+     ]
+    ],
+    "support": {
+     "0": 3,
+     "1": 58,
+     "2": 58,
+     "3": 3
+    },
+    "classes_present": [
+     0,
+     1,
+     2,
+     3
+    ]
+   },
+   "wicount | test": {
+    "n": 126,
+    "accuracy": 0.6349206349206349,
+    "macro_f1": 0.7391869918699188,
+    "confusion": [
+     [
+      5,
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      19,
+      39,
+      0
+     ],
+     [
+      0,
+      5,
+      52,
+      1
+     ],
+     [
+      0,
+      0,
+      1,
+      4
+     ]
+    ],
+    "support": {
+     "0": 5,
+     "1": 58,
+     "2": 58,
+     "3": 5
+    },
+    "classes_present": [
+     0,
+     1,
+     2,
+     3
+    ]
+   }
+  },
+  "top_features": [
+   [
+    "pc5_std",
+    0.0976
+   ],
+   [
+    "pc5_band_1-2Hz",
+    0.059
+   ],
+   [
+    "pc4_std",
+    0.0552
+   ],
+   [
+    "cv_mean",
+    0.0543
+   ],
+   [
+    "pc2_band_16-51Hz",
+    0.053
+   ],
+   [
+    "pc4_band_1-2Hz",
+    0.0471
+   ],
+   [
+    "sc_std_mean",
+    0.0429
+   ],
+   [
+    "pc3_band_16-51Hz",
+    0.0429
+   ],
+   [
+    "sc_std_median",
+    0.0428
+   ],
+   [
+    "pc5_band_2-4Hz",
+    0.0409
+   ],
+   [
+    "eig1_ratio",
+    0.0409
+   ],
+   [
+    "pc5_band_4-8Hz",
+    0.0387
+   ]
+  ]
+ }
+}

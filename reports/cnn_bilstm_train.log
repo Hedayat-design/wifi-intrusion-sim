@@ -1,0 +1,25 @@
+﻿datasets ['wallhack', 'wicount', 'wifall'] | domains {'f52': 52} | heads ['presence', 'count', 'motion'] | 0.81 M parameters
+class weights: {'presence': [1.58, 0.42], 'count': [1.68, 0.22, 0.27, 1.82], 'motion': [1.13, 1.16, 1.24, 0.29, 1.18]}
+epoch   1  train 1.4790  val 0.7032  (presence 0.499, count 0.088, motion 0.232)  30s *
+epoch   2  train 0.9577  val 0.5592  (presence 0.316, count 0.112, motion 0.262)  646s *
+epoch   3  train 0.8604  val 0.3512  (presence 0.093, count 0.098, motion 0.321)  36s *
+epoch   4  train 1.0227  val 0.3836  (presence 0.114, count 0.089, motion 0.360)  30s
+epoch   5  train 0.6995  val 0.3152  (presence 0.043, count 0.075, motion 0.394)  28s *
+epoch   6  train 0.5494  val 0.3760  (presence 0.119, count 0.086, motion 0.342)  28s
+epoch   7  train 0.5147  val 0.2260  (presence 0.027, count 0.108, motion 0.182)  28s *
+epoch   8  train 0.5732  val 0.3434  (presence 0.068, count 0.086, motion 0.379)  28s
+epoch   9  train 0.5399  val 0.1945  (presence 0.039, count 0.073, motion 0.164)  29s *
+epoch  10  train 0.3972  val 0.2415  (presence 0.094, count 0.069, motion 0.157)  30s
+epoch  11  train 0.3486  val 0.2043  (presence 0.032, count 0.122, motion 0.100)  8267s
+epoch  12  train 0.3714  val 0.4515  (presence 0.065, count 0.110, motion 0.552)  59s
+epoch  13  train 0.5521  val 0.2223  (presence 0.049, count 0.119, motion 0.109)  41s
+epoch  14  train 0.3555  val 0.2748  (presence 0.057, count 0.090, motion 0.254)  31s
+epoch  15  train 0.3571  val 0.2336  (presence 0.022, count 0.109, motion 0.206)  36s
+epoch  16  train 0.2291  val 0.2221  (presence 0.012, count 0.144, motion 0.132)  30s
+epoch  17  train 0.2600  val 0.2275  (presence 0.070, count 0.102, motion 0.111)  31s
+epoch  18  train 0.2185  val 0.2656  (presence 0.029, count 0.165, motion 0.143)  34s
+epoch  19  train 0.1959  val 0.2128  (presence 0.017, count 0.152, motion 0.088)  29s
+early stop: no val improvement for 10 epochs
+saved C:\Users\surya\wifi-intrusion-sim\models\cnn_bilstm.pt (best epoch 9, val loss 0.1945, 157.9 min)
+latency per window: 5.3 ms median (4 threads)
+wrote reports/cnn_bilstm.json, reports/tables/cnn_bilstm.md, reports/results_log.csv

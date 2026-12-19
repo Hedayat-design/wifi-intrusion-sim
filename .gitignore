@@ -1,0 +1,19 @@
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+# datasets and generated data stay out of git (dataset licences: see README "Datasets and licences")
+data/raw/*
+data/processed/*
+data/replay/*
+data/uploads/*
+!data/**/.gitkeep
+# trained models ARE in git (models/*.pt, models/*.joblib, ~13 MB) so a fresh clone can run the demo
+mlruns/
+
+logs/
+# deployment package built by deploy/make_package.ps1
+deploy/out/
+# private notes (server address etc.), never pushed
+CLAUDE.local.md
+.claude/

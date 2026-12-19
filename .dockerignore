@@ -1,0 +1,10 @@
+.venv
+data
+models
+reports
+logs
+dashboard/blender_source
+deploy/out
+**/__pycache__
+**/*.pyc
+.git

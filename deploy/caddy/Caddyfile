@@ -1,0 +1,23 @@
+# Caddy in front of the dashboard, for a VM that runs only this app (no CyberPanel). Used by docker-compose.caddy.yml.
+# Caddy gets and renews the HTTPS certificate (Let's Encrypt) by itself once the domain's DNS points at this VM.
+# Domain: env SITE_DOMAIN (default wifi.smile-fintech.com).
+{
+	servers {
+		# Only Cloudflare may tell us the visitor's address (CF-Connecting-IP). Anyone else who sends that header
+		# is ignored, so a visitor can't fake an address to dodge the dashboard's per-visitor rate limits.
+		# Cloudflare ranges from https://www.cloudflare.com/ips/
+		trusted_proxies static 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+# Both http and https are served and http is NOT redirected: with Cloudflare's "Flexible" SSL mode Cloudflare talks
+# to this server over plain http, and a redirect here would loop. Cloudflare's own "Always Use HTTPS" covers browsers.
+http://{$SITE_DOMAIN:wifi.smile-fintech.com}, https://{$SITE_DOMAIN:wifi.smile-fintech.com} {
+	encode gzip
+	header -Server
+	reverse_proxy dashboard:8000 {
+		flush_interval -1                      # live stream (server-sent events) is passed on at once
+		header_up CF-Connecting-IP {client_ip} # the address Caddy trusts (see above), overwriting any sent one
+	}
+}
