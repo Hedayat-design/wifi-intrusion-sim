@@ -1,4 +1,4 @@
-﻿# Multi-parameter Human Intrusion Detection
+# Multi-parameter Human Intrusion Detection
 ### Camera-free sensing with WiFi CSI + 24 GHz mmWave radar, fused into one decision every second
 
 **Live demo: [wifi.smile-fintech.com](https://wifi.smile-fintech.com)** (no login; one shared simulation for all visitors)
